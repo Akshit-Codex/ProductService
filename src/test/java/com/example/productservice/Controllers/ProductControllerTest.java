@@ -44,7 +44,7 @@ class ProductControllerTest
         when(productService.getProductByID(1L)).thenReturn(dummyProduct);
 
         //Act
-        ProductResponseDTO productResponseDTO=productController.getProductByID(1L);
+        ProductResponseDTO productResponseDTO=productController.getProductByID(1L,"");
 
         //Assert
         assertEquals(dummyProduct.getId(),productResponseDTO.getID());
@@ -62,7 +62,7 @@ class ProductControllerTest
         when(productService.getProductByID(1L)).thenReturn(null);
 
         //Act
-        ProductResponseDTO productResponseDTO=productController.getProductByID(1L);
+        ProductResponseDTO productResponseDTO=productController.getProductByID(1L,"");
 
         assertNull(productResponseDTO);// you can also write assertEquals(null,productResponseDTO)
         //assertEquals(null,productResponseDTO);

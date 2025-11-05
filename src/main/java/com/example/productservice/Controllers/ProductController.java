@@ -6,6 +6,7 @@ import com.example.productservice.DTOs.ProductResponseDTO;
 import com.example.productservice.Exceptions.ProductNotFoundException;
 import com.example.productservice.Models.Product;
 import com.example.productservice.Services.ProductService;
+import com.example.productservice.commons.ApplicationCommons;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,14 +19,20 @@ import java.util.List;
 public class ProductController
 {
     ProductService productService;
+    ApplicationCommons applicationCommons;
     public ProductController(
-            @Qualifier("productDbService") ProductService productService)
+            @Qualifier("productDbService") ProductService productService, ApplicationCommons applicationCommons)
     {
         this.productService = productService;
+        this.applicationCommons = applicationCommons;
     }
     @GetMapping("/product/{ID}")
-    public ProductResponseDTO getProductByID(@PathVariable long ID) throws ProductNotFoundException
+    public ProductResponseDTO getProductByID(@PathVariable long ID,
+                                             @RequestHeader("Authorization") String token)
+                                                throws ProductNotFoundException
     {
+        //Validate Token
+        applicationCommons.validateToken(token);
         Product product=productService.getProductByID(ID);
 
         return ProductResponseDTO.from(product);

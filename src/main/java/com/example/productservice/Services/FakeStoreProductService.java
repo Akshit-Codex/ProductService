@@ -5,6 +5,7 @@ import com.example.productservice.DTOs.FakeStoreResponseDTO;
 import com.example.productservice.DTOs.ProductResponseDTO;
 import com.example.productservice.Exceptions.ProductNotFoundException;
 import com.example.productservice.Models.Product;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.*;
 import org.springframework.http.server.reactive.HttpHandler;
 import org.springframework.stereotype.Component;
@@ -22,14 +23,23 @@ import java.util.List;
 public class FakeStoreProductService implements ProductService
 {
     RestTemplate restTemplate;
-    public FakeStoreProductService(RestTemplate restTemplate)
+    //RedisTemplate<String,Object> redisTemplate;
+
+    public FakeStoreProductService(RestTemplate restTemplate/*,RedisTemplate<String,Object> redisTemplate*/)
     {
         this.restTemplate = restTemplate;
+        //this.redisTemplate=redisTemplate;
     }
 
     @Override
     public Product getProductByID(long ID) throws ProductNotFoundException
     {
+//        Product productFromRedis = (Product) redisTemplate.opsForValue().get(String.valueOf(ID));
+//
+//        if(productFromRedis!=null)
+//        {
+//            return productFromRedis;
+//        }
         FakeStoreResponseDTO fakeStoreResponseDTO=restTemplate.
                 getForObject("https://fakestoreapi.com/products/" + ID,
                         FakeStoreResponseDTO.class);
@@ -37,7 +47,10 @@ public class FakeStoreProductService implements ProductService
         {
             throw new ProductNotFoundException("Product with ID "+ID+" is not found");
         }
-        return fakeStoreResponseDTO.toProduct();
+
+        Product productFromFakeStore= fakeStoreResponseDTO.toProduct();
+        //redisTemplate.opsForValue().set(String.valueOf(ID),productFromFakeStore);
+        return productFromFakeStore;
     }
 
     public List<Product> getAllProducts()
